@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Error — AuraTrack</title>
+  <link rel="stylesheet" th:href="@{/css/portal-dashboard.css}"/>
+</head>
+<body style="background:linear-gradient(135deg,#f7f8fb,#eef3f8,#f8f9fb);">
+<div class="pd-error-page">
+  <div class="pd-error-card">
+    <div style="font-size:56px;margin-bottom:16px;">&#9888;&#65039;</div>
+    <div style="font-size:22px;font-weight:900;color:#1a1c21;margin-bottom:10px;" th:text="${errorTitle?:'Something Went Wrong'}">Error</div>
+    <div style="font-size:14px;color:#6b7280;margin-bottom:28px;line-height:1.6;" th:text="${errorMsg?:'An unexpected error occurred.'}">Error message</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <a href="javascript:history.back()" class="pd-button">&larr; Go Back</a>
+      <a th:href="@{/}" class="pd-button primary">&#127968; Home</a>
+    </div>
+    <div style="margin-top:22px;font-size:12px;color:#9ca3af;">If this persists, please contact your system administrator.</div>
+  </div>
+</div>
+</body>
+</html>

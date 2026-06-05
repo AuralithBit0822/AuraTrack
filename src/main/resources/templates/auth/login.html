@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Login — AuraTrack</title>
+  <link rel="stylesheet" th:href="@{/css/portal-dashboard.css}"/>
+</head>
+<body style="background:linear-gradient(135deg,#f7f8fb,#eef3f8,#f8f9fb);">
+<div class="pd-login-page">
+  <div class="pd-login-left">
+    <div class="pd-login-brand">
+      <img th:src="@{/img/auratrack-logo.svg}" alt="AuraTrack" style="width:200px;height:auto;display:block;margin:0 auto 8px"/>
+      <p class="pd-login-tagline">Online Attendance Management System for Schools &amp; Colleges</p>
+    </div>
+    <div class="pd-login-features">
+      <div class="pd-login-feature"><div class="pd-login-feature-icon">&#128202;</div>Real-time attendance tracking &amp; analytics</div>
+      <div class="pd-login-feature"><div class="pd-login-feature-icon">&#128276;</div>Instant parent alerts on absence</div>
+      <div class="pd-login-feature"><div class="pd-login-feature-icon">&#128203;</div>Leave &amp; correction workflows</div>
+      <div class="pd-login-feature"><div class="pd-login-feature-icon">&#127963;</div>Multi-school platform</div>
+    </div>
+  </div>
+  <div class="pd-login-right">
+    <div class="pd-login-form-title">Welcome back</div>
+    <div class="pd-login-form-sub">Sign in to your AuraTrack account</div>
+    <div th:if="${error}" class="pd-alert" style="margin-bottom:18px;">&#9888; <span th:text="${error}"></span></div>
+    <div th:if="${msg}"   class="pd-alert success" style="margin-bottom:18px;">&#10003; <span th:text="${msg}"></span></div>
+    <form th:action="@{/login}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <div class="pd-form-group">
+        <label class="pd-form-label">Email Address</label>
+        <input type="email" name="email" class="pd-input" placeholder="your@email.com" required autofocus autocomplete="email"/>
+      </div>
+      <div class="pd-form-group" style="margin-bottom:20px;">
+        <label class="pd-form-label">Password</label>
+        <input type="password" name="password" class="pd-input" placeholder="••••••••" required autocomplete="current-password"/>
+      </div>
+      <button type="submit" class="pd-button primary w-full" style="width:100%;justify-content:center;padding:12px;">
+        Sign In &rarr;
+      </button>
+    </form>
+    <div class="pd-cred-box">
+      <div class="pd-cred-title">&#128273; Demo Credentials</div>
+      <div class="pd-cred-row"><span>Super Admin</span><strong>super@auratrack.com / Super@1234</strong></div>
+      <div class="pd-cred-row"><span>Admin</span><strong>admin@auratrack.com / Admin@1234</strong></div>
+      <div class="pd-cred-row"><span>HOD</span><strong>hod@auratrack.com / Hod@12345</strong></div>
+      <div class="pd-cred-row"><span>Teacher</span><strong>teacher@auratrack.com / Teacher@1234</strong></div>
+      <div class="pd-cred-row"><span>Student</span><strong>student@auratrack.com / Student@1234</strong></div>
+      <div class="pd-cred-row"><span>Parent</span><strong>parent@auratrack.com / Parent@1234</strong></div>
+    </div>
+  </div>
+</div>
+<script th:src="@{/js/auratrack.js}"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="_csrf" th:content="${_csrf.token}"/><meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <title>My Classes — AuraTrack</title>
+  <link rel="stylesheet" th:href="@{/css/portal-dashboard.css}"/>
+</head>
+<body>
+<div class="pd-shell" th:with="activePage='myclasses'">
+  <aside class="pd-sidebar" id="pd-sidebar">
+  <div class="pd-logo"><img th:src="@{/img/auratrack-logo.svg}" alt="AuraTrack" style="width:155px;height:auto;display:block;margin:0 auto 4px"/></div>
+  <div class="pd-role"><div class="pd-role-label">Role</div><div class="pd-role-title">Teacher</div><div class="pd-role-sub" th:text="${principal.institutionName}">Institution</div></div>
+  <div class="pd-section">Menu</div>
+  <nav class="pd-nav">
+    <a class="pd-link" th:href="@{/teacher/dashboard}"        th:classappend="${activePage=='dashboard'}?   ' active':''">&#8862; Dashboard</a>
+    <a class="pd-link" th:href="@{/teacher/mark-attendance}"  th:classappend="${activePage=='mark'}?        ' active':''">&#10003; Mark Attendance</a>
+    <a class="pd-link" th:href="@{/teacher/sessions}"         th:classappend="${activePage=='sessions'}?    ' active':''">&#128197; Sessions</a>
+    <a class="pd-link" th:href="@{/teacher/my-classes}"       th:classappend="${activePage=='myclasses'}?   ' active':''">&#127979; My Classes</a>
+    <a class="pd-link" th:href="@{/teacher/students/new}"     th:classappend="${activePage=='students'}?    ' active':''">&#128101; Add Student</a>
+    <a class="pd-link" th:href="@{/teacher/analytics}"        th:classappend="${activePage=='analytics'}?   ' active':''">&#128200; Analytics</a>
+    <a class="pd-link" th:href="@{/teacher/corrections}"      th:classappend="${activePage=='corrections'}? ' active':''">&#9998; Corrections</a>
+    <a class="pd-link" th:href="@{/teacher/notifications}"    th:classappend="${activePage=='notifs'}?      ' active':''">&#128276; Notifications <span class="pd-badge" th:if="${unread > 0}" th:text="${unread}">0</span></a>
+  </nav>
+  <div class="pd-side-foot"><div class="pd-user"><div class="pd-avatar" th:text="${principal.initials}">T</div><div><div class="pd-user-name" th:text="${principal.fullName}">Teacher</div><div class="pd-user-email" th:text="${principal.username}">email</div></div></div><a class="pd-logout" th:href="@{/logout}">&#128682; Sign out</a></div>
+</aside>
+  <main class="pd-main">
+    <header class="pd-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button onclick="document.getElementById('pd-sidebar').classList.toggle('open')" style="display:none;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280" id="pd-menu-btn">&#9776;</button>
+        <div><span class="pd-top-title">My Classes</span><span class="pd-top-sub">&nbsp;All classes assigned to you</span></div>
+      </div>
+      <div class="pd-top-actions">
+        <div class="pd-notif-wrap">
+          <button class="pd-notif-btn" id="pd-notif-btn" type="button">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <span class="pd-notif-dot" th:if="${unread != null and unread > 0}" th:text="${unread}">0</span>
+          </button>
+          <div class="pd-notif-panel" id="pd-notif-panel">
+            <div class="pd-notif-hdr"><span>Notifications</span><button class="pd-notif-mark at-mark-read-btn" th:if="${unread > 0}" type="button" data-url="/api/notifications/mark-read">Mark all read</button></div>
+            <div th:if="${recentNotifs != null and !recentNotifs.isEmpty()}">
+              <div th:each="n,i : ${recentNotifs}" th:if="${i.index lt 5}" class="pd-notif-item" th:classappend="${!n.read}?' unread':''">
+                <div class="pd-notif-item-title" th:text="${n.title}">Title</div>
+                <div class="pd-notif-item-msg" th:text="${n.message}">Msg</div>
+                <div class="pd-notif-item-time" th:text="${#temporals.format(n.createdAt,'dd MMM HH:mm')}">time</div>
+              </div>
+            </div>
+            <div th:if="${recentNotifs == null or recentNotifs.isEmpty()}" class="pd-notif-empty">&#128276; No new notifications</div>
+            <div class="pd-notif-footer"><a th:href="@{/teacher/notifications}" class="pd-notif-view-all">View all &rarr;</a></div>
+          </div>
+        </div>
+        <div class="pd-avatar" th:text="${principal.initials}" th:title="${principal.fullName}" style="cursor:default">A</div>
+      </div>
+    </header>
+    <div class="pd-content">
+
+<div class="pd-page-hdr">
+  <div><div class="pd-page-title-simple">My Assignments</div><div class="pd-page-sub-simple" th:text="${assignments.size()}+' class-subject combinations'">0</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="pd-button" th:href="@{/teacher/students/export}">&#8681; Export My Students</a>
+    <a class="pd-button primary" th:href="@{/teacher/students/new}">&#43; Add Student</a>
+  </div>
+</div>
+<div class="pd-grid-3" th:if="${!assignments.isEmpty()}" style="margin-top:8px">
+  <div th:each="cs : ${assignments}" class="pd-card">
+    <div style="margin-bottom:14px">
+      <div style="font-size:16px;font-weight:900;margin-bottom:3px" th:text="${cs.classDisplayName}">10(A)</div>
+      <div class="pd-mono" style="font-size:11px;color:var(--muted)" th:text="${cs.subjectCode}">M101</div>
+      <div style="font-size:14px;font-weight:700;margin-top:5px" th:text="${cs.subjectName}">Subject</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px;align-items:center">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">Min. Threshold</span>
+      <span class="pd-status good" th:text="${cs.minAttendancePct}+'%'">75%</span>
+    </div>
+    <div style="display:grid;gap:6px">
+      <a th:href="@{/teacher/mark-attendance(csId=${cs.id})}" class="pd-button primary w-full">&#10003; Mark Attendance</a>
+      <a th:href="@{/teacher/class-summary/{id}(id=${cs.id})}" class="pd-button w-full">&#128202; View Summary</a>
+    </div>
+  </div>
+</div>
+<div th:if="${assignments.isEmpty()}" class="pd-alert info">&#8505; No class assignments yet. Contact your administrator.</div>
+
+    </div>
+  </main>
+</div>
+<script th:src="@{/js/auratrack.js}"></script>
+</body>
+</html>

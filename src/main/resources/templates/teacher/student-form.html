@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="_csrf" th:content="${_csrf.token}"/><meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <title>Add Student - AuraTrack</title>
+  <link rel="stylesheet" th:href="@{/css/portal-dashboard.css}"/>
+</head>
+<body>
+<div class="pd-shell" th:with="activePage='students'">
+  <aside class="pd-sidebar" id="pd-sidebar">
+  <div class="pd-logo"><img th:src="@{/img/auratrack-logo.svg}" alt="AuraTrack" style="width:155px;height:auto;display:block;margin:0 auto 4px"/></div>
+  <div class="pd-role"><div class="pd-role-label">Role</div><div class="pd-role-title">Teacher</div><div class="pd-role-sub" th:text="${principal.institutionName}">Institution</div></div>
+  <div class="pd-section">Menu</div>
+  <nav class="pd-nav">
+    <a class="pd-link" th:href="@{/teacher/dashboard}"        th:classappend="${activePage=='dashboard'}?   ' active':''">&#8862; Dashboard</a>
+    <a class="pd-link" th:href="@{/teacher/mark-attendance}"  th:classappend="${activePage=='mark'}?        ' active':''">&#10003; Mark Attendance</a>
+    <a class="pd-link" th:href="@{/teacher/sessions}"         th:classappend="${activePage=='sessions'}?    ' active':''">&#128197; Sessions</a>
+    <a class="pd-link" th:href="@{/teacher/my-classes}"       th:classappend="${activePage=='myclasses'}?   ' active':''">&#127979; My Classes</a>
+    <a class="pd-link" th:href="@{/teacher/students/new}"     th:classappend="${activePage=='students'}?    ' active':''">&#128101; Add Student</a>
+    <a class="pd-link" th:href="@{/teacher/analytics}"        th:classappend="${activePage=='analytics'}?   ' active':''">&#128200; Analytics</a>
+    <a class="pd-link" th:href="@{/teacher/corrections}"      th:classappend="${activePage=='corrections'}? ' active':''">&#9998; Corrections</a>
+    <a class="pd-link" th:href="@{/teacher/notifications}"    th:classappend="${activePage=='notifs'}?      ' active':''">&#128276; Notifications <span class="pd-badge" th:if="${unread > 0}" th:text="${unread}">0</span></a>
+  </nav>
+  <div class="pd-side-foot"><div class="pd-user"><div class="pd-avatar" th:text="${principal.initials}">T</div><div><div class="pd-user-name" th:text="${principal.fullName}">Teacher</div><div class="pd-user-email" th:text="${principal.username}">email</div></div></div><a class="pd-logout" th:href="@{/logout}">&#128682; Sign out</a></div>
+</aside>
+  <main class="pd-main">
+    <header class="pd-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button onclick="document.getElementById('pd-sidebar').classList.toggle('open')" style="display:none;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280" id="pd-menu-btn">&#9776;</button>
+        <div><span class="pd-top-title">Add Student</span><span class="pd-top-sub">&nbsp;Create and enroll into your section</span></div>
+      </div>
+      <div class="pd-top-actions">
+        <div class="pd-avatar" th:text="${principal.initials}" th:title="${principal.fullName}" style="cursor:default">A</div>
+      </div>
+    </header>
+    <div class="pd-content">
+
+<div th:if="${success}" class="pd-alert success">&#10003; <span th:text="${success}"></span></div>
+<div th:if="${error}" class="pd-alert">&#9888; <span th:text="${error}"></span></div>
+<div class="pd-page-hdr">
+  <div><div class="pd-page-title-simple">Add Student</div><div class="pd-page-sub-simple">Students can only be enrolled into sections assigned to you</div></div>
+  <a class="pd-button" th:href="@{/teacher/my-classes}">&#8592; Back</a>
+</div>
+<section class="pd-card" style="max-width:720px">
+  <form th:action="@{/teacher/students/new}" method="post" th:object="${dto}">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <div class="pd-form-row">
+      <div class="pd-form-group"><label class="pd-form-label">Full Name <span class="req">*</span></label><input type="text" th:field="*{fullName}" class="pd-input" required placeholder="Student full name"/></div>
+      <div class="pd-form-group"><label class="pd-form-label">Email <span class="req">*</span></label><input type="email" th:field="*{email}" class="pd-input" required placeholder="student@school.edu.np"/></div>
+    </div>
+    <div class="pd-form-row">
+      <div class="pd-form-group"><label class="pd-form-label">Phone</label><input type="tel" th:field="*{phone}" class="pd-input" placeholder="+977-98XXXXXXXX"/></div>
+      <div class="pd-form-group"><label class="pd-form-label">Roll No</label><input type="text" th:field="*{rollNumber}" class="pd-input" placeholder="e.g. 10A-12"/></div>
+    </div>
+    <div class="pd-form-group">
+      <label class="pd-form-label">Section <span class="req">*</span></label>
+      <select name="classId" class="pd-input" required>
+        <option value="">-- Select Section --</option>
+        <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.displayName}">10(A)</option>
+      </select>
+    </div>
+    <div th:if="${classes == null or classes.isEmpty()}" class="pd-alert warn">&#9888; No assigned class sections found. Ask the admin to assign you to a subject first.</div>
+    <div class="pd-alert info" style="font-size:12.5px">&#8505; A temporary password is generated automatically and sent through the configured invitation channel.</div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button type="submit" class="pd-button primary" th:disabled="${classes == null or classes.isEmpty()}">Create &amp; Enroll</button>
+      <a th:href="@{/teacher/my-classes}" class="pd-button">Cancel</a>
+    </div>
+  </form>
+</section>
+
+    </div>
+  </main>
+</div>
+<script th:src="@{/js/auratrack.js}"></script>
+</body>
+</html>

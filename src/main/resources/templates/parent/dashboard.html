@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="_csrf" th:content="${_csrf.token}"/><meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <title>Parent Dashboard — AuraTrack</title>
+  <link rel="stylesheet" th:href="@{/css/portal-dashboard.css}"/>
+</head>
+<body>
+<div class="pd-shell" th:with="activePage='dashboard'">
+  <aside class="pd-sidebar" id="pd-sidebar">
+    <div class="pd-logo"><img th:src="@{/img/auratrack-logo.svg}" alt="AuraTrack" style="width:155px;height:auto;display:block;margin:0 auto 4px"/></div>
+    <div class="pd-role"><div class="pd-role-label">Role</div><div class="pd-role-title">Parent</div><div class="pd-role-sub" th:text="${principal.institutionName}">Institution</div></div>
+    <div class="pd-section">Menu</div>
+    <nav class="pd-nav">
+      <a class="pd-link" th:href="@{/parent/dashboard}"     th:classappend="${activePage=='dashboard'}? ' active':''">&#8862; Dashboard</a>
+      <a class="pd-link" th:href="@{/parent/leaves/new}"    th:classappend="${activePage=='leave'}?     ' active':''">&#128203; Apply Leave</a>
+      <a class="pd-link" th:href="@{/parent/notifications}" th:classappend="${activePage=='notifs'}?    ' active':''">&#128276; Notifications <span class="pd-badge" th:if="${unread > 0}" th:text="${unread}">0</span></a></nav>
+    <div class="pd-side-foot"><div class="pd-user"><div class="pd-avatar" th:text="${principal.initials}">P</div><div><div class="pd-user-name" th:text="${principal.fullName}">Parent</div><div class="pd-user-email" th:text="${principal.username}">email</div></div></div><a class="pd-logout" th:href="@{/logout}">&#128682; Sign out</a></div>
+  </aside>
+  <main class="pd-main">
+    <header class="pd-topbar">
+      <div style="display:flex;align-items:center;gap:10px;"><button onclick="document.getElementById('pd-sidebar').classList.toggle('open')" style="display:none;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280" id="pd-menu-btn">&#9776;</button><div><span class="pd-top-title">Parent Dashboard</span><span class="pd-top-sub">&nbsp;Monitor your children</span></div></div>
+      <div class="pd-top-actions"><div class="pd-notif-wrap"><button class="pd-notif-btn" id="pd-notif-btn" type="button"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="pd-notif-dot" th:if="${unread != null and unread > 0}" th:text="${unread}">0</span></button><div class="pd-notif-panel" id="pd-notif-panel"><div class="pd-notif-hdr"><span>Notifications</span><button class="pd-notif-mark at-mark-read-btn" th:if="${unread > 0}" type="button" data-url="/api/notifications/mark-read">Mark all read</button></div><div th:if="${recentNotifs != null and !recentNotifs.isEmpty()}"><div th:each="n,i : ${recentNotifs}" th:if="${i.index lt 5}" class="pd-notif-item" th:classappend="${!n.read}?' unread':''"><div class="pd-notif-item-title" th:text="${n.title}">Title</div><div class="pd-notif-item-msg" th:text="${n.message}">Msg</div><div class="pd-notif-item-time" th:text="${#temporals.format(n.createdAt,'dd MMM HH:mm')}">time</div></div></div><div th:if="${recentNotifs == null or recentNotifs.isEmpty()}" class="pd-notif-empty">&#128276; No new notifications</div><div class="pd-notif-footer"><a th:href="@{/parent/notifications}" class="pd-notif-view-all">View all &rarr;</a></div></div></div><div class="pd-avatar" th:text="${principal.initials}" th:title="${principal.fullName}" style="cursor:default">A</div></div>
+    </header>
+    <div class="pd-content">
+      <div th:if="${success}" class="pd-alert success">&#10003; <span th:text="${success}"></span></div>
+      <div class="pd-page-title-simple" th:text="'Welcome, '+${principal.fullName}">Welcome</div>
+      <div class="pd-page-sub-simple">Real-time attendance monitoring for your children</div>
+      <div class="pd-metrics">
+        <div class="pd-metric"><div class="pd-metric-label">Linked Children</div><div class="pd-metric-value" style="color:var(--blue)" th:text="${children.size()}">0</div></div>
+        <div class="pd-metric"><div class="pd-metric-label">New Alerts</div><div class="pd-metric-value" style="color:var(--red)" th:text="${unread}">0</div></div>
+      </div>
+      <div style="font-size:15px;font-weight:800;margin-bottom:12px">My Children</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:20px" th:if="${!children.isEmpty()}">
+        <div th:each="child : ${children}" class="pd-child-card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div class="pd-avatar" style="width:44px;height:44px;border-radius:12px;font-size:16px" th:text="${child.initials}">A</div>
+            <div><div style="font-weight:800;font-size:15px" th:text="${child.fullName}">Child</div><div class="pd-mono" style="font-size:11px;color:var(--muted)" th:text="${child.email}">email</div><div style="font-size:11px;color:var(--muted)" th:if="${child.rollNumber != null}" th:text="'Roll: '+${child.rollNumber}">Roll</div></div>
+          </div>
+          <a th:href="@{/parent/child/{id}/attendance(id=${child.id})}" class="pd-button primary w-full">&#128202; View Attendance</a>
+        </div>
+      </div>
+      <div th:if="${children.isEmpty()}" class="pd-alert info">&#8505; No children linked yet. Contact the institution admin.</div>
+      <div style="font-size:15px;font-weight:800;margin-bottom:12px">Recent Alerts</div>
+      <section class="pd-card pd-card-0">
+        <div th:each="n : ${recentNotifs}" style="padding:13px 16px;border-bottom:1px solid var(--line);" th:style="${!n.read}?'background:#f5f8ff;':''">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px" th:text="${n.title}">Title</div><div style="font-size:12.5px;color:var(--muted)" th:text="${n.message}">Message</div></div><div class="pd-mono" style="font-size:11px;color:var(--muted);flex-shrink:0;margin-left:14px" th:text="${#temporals.format(n.createdAt,'dd MMM HH:mm')}">time</div></div>
+        </div>
+        <div th:if="${recentNotifs == null or recentNotifs.isEmpty()}" class="pd-empty">&#128276; No recent alerts</div>
+      </section>
+    </div>
+  </main>
+</div>
+<script th:src="@{/js/auratrack.js}"></script>
+</body>
+</html>

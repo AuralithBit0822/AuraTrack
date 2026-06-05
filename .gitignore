@@ -1,0 +1,21 @@
+# Maven
+target/
+*.class
+
+# Environment — NEVER commit
+.env
+application-prod.properties
+
+# Uploads (user data)
+uploads/
+/var/auratrack/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Logs
+logs/
+*.log

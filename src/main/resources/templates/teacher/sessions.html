@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="_csrf" th:content="${_csrf.token}"/><meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <title>Sessions — AuraTrack</title>
+  <link rel="stylesheet" th:href="@{/css/portal-dashboard.css}"/>
+</head>
+<body>
+<div class="pd-shell" th:with="activePage='sessions'">
+  <aside class="pd-sidebar" id="pd-sidebar">
+  <div class="pd-logo"><img th:src="@{/img/auratrack-logo.svg}" alt="AuraTrack" style="width:155px;height:auto;display:block;margin:0 auto 4px"/></div>
+  <div class="pd-role"><div class="pd-role-label">Role</div><div class="pd-role-title">Teacher</div><div class="pd-role-sub" th:text="${principal.institutionName}">Institution</div></div>
+  <div class="pd-section">Menu</div>
+  <nav class="pd-nav">
+    <a class="pd-link" th:href="@{/teacher/dashboard}"        th:classappend="${activePage=='dashboard'}?   ' active':''">&#8862; Dashboard</a>
+    <a class="pd-link" th:href="@{/teacher/mark-attendance}"  th:classappend="${activePage=='mark'}?        ' active':''">&#10003; Mark Attendance</a>
+    <a class="pd-link" th:href="@{/teacher/sessions}"         th:classappend="${activePage=='sessions'}?    ' active':''">&#128197; Sessions</a>
+    <a class="pd-link" th:href="@{/teacher/my-classes}"       th:classappend="${activePage=='myclasses'}?   ' active':''">&#127979; My Classes</a>
+    <a class="pd-link" th:href="@{/teacher/students/new}"     th:classappend="${activePage=='students'}?    ' active':''">&#128101; Add Student</a>
+    <a class="pd-link" th:href="@{/teacher/analytics}"        th:classappend="${activePage=='analytics'}?   ' active':''">&#128200; Analytics</a>
+    <a class="pd-link" th:href="@{/teacher/corrections}"      th:classappend="${activePage=='corrections'}? ' active':''">&#9998; Corrections</a>
+    <a class="pd-link" th:href="@{/teacher/notifications}"    th:classappend="${activePage=='notifs'}?      ' active':''">&#128276; Notifications <span class="pd-badge" th:if="${unread > 0}" th:text="${unread}">0</span></a>
+  </nav>
+  <div class="pd-side-foot"><div class="pd-user"><div class="pd-avatar" th:text="${principal.initials}">T</div><div><div class="pd-user-name" th:text="${principal.fullName}">Teacher</div><div class="pd-user-email" th:text="${principal.username}">email</div></div></div><a class="pd-logout" th:href="@{/logout}">&#128682; Sign out</a></div>
+</aside>
+  <main class="pd-main">
+    <header class="pd-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button onclick="document.getElementById('pd-sidebar').classList.toggle('open')" style="display:none;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280" id="pd-menu-btn">&#9776;</button>
+        <div><span class="pd-top-title">Sessions</span><span class="pd-top-sub">&nbsp;All your submitted attendance sessions</span></div>
+      </div>
+      <div class="pd-top-actions">
+        <div class="pd-notif-wrap">
+          <button class="pd-notif-btn" id="pd-notif-btn" type="button">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <span class="pd-notif-dot" th:if="${unread != null and unread > 0}" th:text="${unread}">0</span>
+          </button>
+          <div class="pd-notif-panel" id="pd-notif-panel">
+            <div class="pd-notif-hdr"><span>Notifications</span><button class="pd-notif-mark at-mark-read-btn" th:if="${unread > 0}" type="button" data-url="/api/notifications/mark-read">Mark all read</button></div>
+            <div th:if="${recentNotifs != null and !recentNotifs.isEmpty()}">
+              <div th:each="n,i : ${recentNotifs}" th:if="${i.index lt 5}" class="pd-notif-item" th:classappend="${!n.read}?' unread':''">
+                <div class="pd-notif-item-title" th:text="${n.title}">Title</div>
+                <div class="pd-notif-item-msg" th:text="${n.message}">Msg</div>
+                <div class="pd-notif-item-time" th:text="${#temporals.format(n.createdAt,'dd MMM HH:mm')}">time</div>
+              </div>
+            </div>
+            <div th:if="${recentNotifs == null or recentNotifs.isEmpty()}" class="pd-notif-empty">&#128276; No new notifications</div>
+            <div class="pd-notif-footer"><a th:href="@{/teacher/notifications}" class="pd-notif-view-all">View all &rarr;</a></div>
+          </div>
+        </div>
+        <div class="pd-avatar" th:text="${principal.initials}" th:title="${principal.fullName}" style="cursor:default">A</div>
+      </div>
+    </header>
+    <div class="pd-content">
+
+<div class="pd-page-hdr">
+  <div class="pd-page-title-simple">My Sessions</div>
+  <a class="pd-button primary" th:href="@{/teacher/mark-attendance}">&#43; New Session</a>
+</div>
+<section class="pd-card pd-card-0">
+  <div class="pd-table-wrap">
+    <table class="pd-table pd-table-strong">
+      <thead><tr><th>Date</th><th>Time</th><th>Class</th><th>Subject</th><th>Duration</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="s : ${sessions}">
+          <td class="pd-mono" style="font-size:12px" th:text="${#temporals.format(s.sessionDate,'dd MMM yyyy')}">date</td>
+          <td class="pd-mono" style="font-size:12px" th:text="${#temporals.format(s.startTime,'HH:mm')}">time</td>
+          <td th:text="${s.classSubject.schoolClass.displayName}">Class</td>
+          <td th:text="${s.classSubject.subject.name}">Subject</td>
+          <td style="color:var(--muted);font-size:12px" th:text="${s.durationMin}+' min'">60</td>
+          <td><span class="pd-status good" th:if="${s.locked}">Locked</span><span class="pd-status warn" th:unless="${s.locked}">Draft</span></td>
+          <td><a class="pd-button xs" th:href="@{/teacher/sessions/{id}(id=${s.id})}">View &rarr;</a></td>
+        </tr>
+        <tr th:if="${sessions.isEmpty()}"><td colspan="7" class="pd-empty">&#128197; No sessions yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+    </div>
+  </main>
+</div>
+<script th:src="@{/js/auratrack.js}"></script>
+</body>
+</html>
